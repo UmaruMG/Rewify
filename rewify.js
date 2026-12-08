@@ -8,6 +8,7 @@ const EXTENSION_NAME = chrome.runtime.getManifest().name;
 let extensionIsDisabled = false;
 let appearChance = 1.00; //%
 let flipChance = 0.25; //%
+let overlayCommentGifs = false; // Overlay GIFs/image attachments in the comment section
 
 // Apply the overlay
 function applyOverlay(thumbnailElement, overlayImageURL, flip = false) {
@@ -65,6 +66,9 @@ function FindThumbnails() {
         // Checks whether it's a chapter thumbnail
         const isChapter = parent.closest("#endpoint") !== null
 
+        // Checks whether it's a GIF / image attachment inside the comment section
+        const isComment = !overlayCommentGifs && image.closest("#comments") !== null
+
         // Check if thumbnails have already been processed
         const processed = Array.from(parent.children).filter(child => {
             const alreadyHasAThumbnail =
@@ -74,7 +78,8 @@ function FindThumbnails() {
             return (
                 alreadyHasAThumbnail ||
                 isVideoPreview ||
-                isChapter
+                isChapter ||
+                isComment
             )
         });
 
@@ -217,7 +222,8 @@ async function LoadConfig() {
     const df /* default */ = {
         extensionIsDisabled: extensionIsDisabled,
         appearChance: appearChance,
-        flipChance: flipChance
+        flipChance: flipChance,
+        overlayCommentGifs: overlayCommentGifs
     }
 
     try {
@@ -225,7 +231,8 @@ async function LoadConfig() {
             chrome.storage.local.get({
                 extensionIsDisabled,
                 appearChance,
-                flipChance
+                flipChance,
+                overlayCommentGifs
             }, (result) => {
                 chrome.runtime.lastError ? // Check for errors
                     reject(chrome.runtime.lastError) : // Reject if errors
@@ -237,6 +244,7 @@ async function LoadConfig() {
         extensionIsDisabled = config.extensionIsDisabled || df.extensionIsDisabled;
         appearChance = config.appearChance || df.appearChance;
         flipChance = config.flipChance || df.flipChance;
+        overlayCommentGifs = config.overlayCommentGifs || df.overlayCommentGifs;
 
         if (Object.keys(config).length === 0 && config.constructor === Object /* config doesn't exist */ ) {
             await new Promise((resolve, reject) => {
