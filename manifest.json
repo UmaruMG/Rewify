@@ -5,6 +5,14 @@
     "icons": {
         "96": "icon.png"
     },
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "{1bac2900-3b76-4ec2-95f5-dabc1c8cf948}",
+            "data_collection_permissions": {
+                "required": ["none"]
+            }
+        }
+    },
     "description": "Modify YouTube thumbnails to include Rewinside",
     "browser_action": {
         "default_popup": "settings.html"
